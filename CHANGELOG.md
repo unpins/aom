@@ -4,8 +4,8 @@
 
 ### Added
 
-- `--tune=vmaf` and the rest of the VMAF family work, given a model file with
-  `--vmaf-model-path=`.
+- `--tune=vmaf` and the rest of the VMAF family work. With no
+  `--vmaf-model-path=`, the `vmaf_v0.6.1` model built into the binary is used.
 
 ### Fixed
 

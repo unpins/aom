@@ -1,0 +1,28 @@
+--- a/aom_dsp/vmaf.c
++++ b/aom_dsp/vmaf.c
+@@ -34,6 +34,25 @@
+   model_cfg.flags = VMAF_MODEL_FLAG_DISABLE_CLIP;
+   model_cfg.name = "vmaf";
+ 
++  /* No such file (the default /usr/local/share/model path, say): load the
++   * model of that name compiled into libvmaf instead. */
++  FILE *f = fopen(model_path, "r");
++  if (!f) {
++    const char *base = model_path;
++    for (const char *p = model_path; *p; ++p)
++      if (*p == '/' || *p == '\\') base = p + 1;
++    char version[64];
++    size_t n = strlen(base);
++    if (n > 5 && strcmp(base + n - 5, ".json") == 0) n -= 5;
++    if (n >= sizeof(version)) vmaf_fatal_error("Failed to load VMAF model.");
++    memcpy(version, base, n);
++    version[n] = '\0';
++    if (vmaf_model_load(vmaf_model, &model_cfg, version))
++      vmaf_fatal_error("Failed to load VMAF model.");
++    return;
++  }
++  fclose(f);
++
+   if (vmaf_model_load_from_path(vmaf_model, &model_cfg, model_path)) {
+     vmaf_fatal_error("Failed to load VMAF model.");
+   }

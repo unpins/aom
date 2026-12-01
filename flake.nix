@@ -35,6 +35,9 @@
         in
         scope.libaom.overrideAttrs (old: {
           pname = "aom-apps";
+          # --tune=vmaf reads its model from a fixed /usr/local/share/model
+          # path; fall back to the same model built into libvmaf.
+          patches = (old.patches or [ ]) ++ [ ./aom-vmaf-builtin-model.patch ];
           # mingw: aom's find_package(Threads) resolves to a bare `-lpthread`
           # (CMAKE_THREAD_LIBS), which the cmake link of aomenc.exe can't find
           # without winpthreads. (Same as jxl/avif on mingw.)
